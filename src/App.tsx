@@ -169,6 +169,142 @@ function Toggle({
     </button>
   );
 }
+const themeOptions: { value: Theme; label: string; icon: string }[] = [
+  { value: 'light', label: 'Warm cream', icon: 'sun' },
+  { value: 'dark', label: 'Catppuccin Mocha', icon: 'moon' },
+];
+
+function ThemeSelect({ value, onChange }: { value: Theme; onChange: (theme: Theme) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const container = useRef<HTMLDivElement>(null);
+  const selected = themeOptions.findIndex((option) => option.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [open]);
+
+  const choose = (index: number) => {
+    onChange(themeOptions[index].value);
+    setOpen(false);
+  };
+
+  return (
+    <div
+      className={`theme-select ${open ? 'is-open' : ''}`}
+      ref={container}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button
+        id="theme"
+        type="button"
+        className="theme-select-trigger"
+        role="combobox"
+        aria-labelledby="appearance-label theme-value"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="theme-options"
+        aria-activedescendant={open ? `theme-option-${active}` : undefined}
+        onClick={() => {
+          setActive(selected);
+          setOpen(!open);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setActive(
+              open
+                ? (active + (event.key === 'ArrowDown' ? 1 : -1) + themeOptions.length) %
+                    themeOptions.length
+                : selected,
+            );
+            setOpen(true);
+          } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            setActive(event.key === 'Home' ? 0 : themeOptions.length - 1);
+            setOpen(true);
+          } else if ((event.key === 'Enter' || event.key === ' ') && open) {
+            event.preventDefault();
+            choose(active);
+          } else if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+          } else if (event.key === 'Tab') {
+            setOpen(false);
+          } else if (event.key.toLowerCase() === 'w' || event.key.toLowerCase() === 'c') {
+            event.preventDefault();
+            setActive(event.key.toLowerCase() === 'w' ? 0 : 1);
+            setOpen(true);
+          }
+        }}
+      >
+        <Icon name={themeOptions[selected].icon} size={19} />
+        <span id="theme-value">{themeOptions[selected].label}</span>
+        <svg
+          className="theme-chevron"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div
+        id="theme-options"
+        className="theme-select-menu"
+        role="listbox"
+        aria-labelledby="appearance-label"
+        aria-hidden={!open}
+      >
+        {themeOptions.map((option, index) => (
+          <div
+            id={`theme-option-${index}`}
+            key={option.value}
+            role="option"
+            aria-selected={value === option.value}
+            className={`theme-option ${active === index ? 'is-active' : ''}`}
+            onPointerMove={() => setActive(index)}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => choose(index)}
+          >
+            <Icon name={option.icon} size={19} />
+            <span>{option.label}</span>
+            {value === option.value && (
+              <svg
+                className="theme-check"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 function tempoName(bpm: number) {
   return bpm < 45
     ? 'Grave'
@@ -510,8 +646,7 @@ export default function App() {
 
       <main>
         <p className="eyebrow">
-          <span aria-hidden="true" />
-          A little rhythm goes a long way
+          <span aria-hidden="true" />A little rhythm goes a long way
         </p>
         <div className="workspace">
           <section
@@ -859,17 +994,10 @@ export default function App() {
         </div>
         {modal === 'settings' ? (
           <>
-            <label className="settings-label" htmlFor="theme">
+            <label id="appearance-label" className="settings-label" htmlFor="theme">
               Appearance
             </label>
-            <select
-              id="theme"
-              value={prefs.theme}
-              onChange={(e) => update({ theme: e.target.value as Theme })}
-            >
-              <option value="light">Warm cream</option>
-              <option value="dark">Catppuccin Mocha</option>
-            </select>
+            <ThemeSelect value={prefs.theme} onChange={(theme) => update({ theme })} />
             <div className="wake-row">
               <div>
                 <h3>Keep the screen awake</h3>
