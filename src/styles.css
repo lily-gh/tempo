@@ -11,15 +11,9 @@
   --text: #34382f;
   --muted: #858579;
   --line: #e9e7dd;
-  --accent: #40a02b;
-  --accent-soft: #e8f1e2;
-  --accent-strong: #2d7120;
-  --accent-contrast: #12210e;
-  --button: #2d7120;
   --button-text: #fffef6;
   --shadow: 0 6px 24px #474b2912, 0 1px 3px #474b2905;
   --track: #e7e7dd;
-  --range-fill: #40a02b;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -29,15 +23,9 @@
   --text: #cdd6f4;
   --muted: #a6adc8;
   --line: #3a3b51;
-  --accent: #a6e3a1;
-  --accent-soft: #303e34;
-  --accent-strong: #a6e3a1;
-  --accent-contrast: #1e1e2e;
-  --button: #a6e3a1;
   --button-text: #1e1e2e;
   --shadow: 0 8px 26px #11111b25;
   --track: #45475a;
-  --range-fill: #a6e3a1;
   color: var(--text);
   background: var(--bg);
   color-scheme: dark;
@@ -845,12 +833,22 @@ footer {
   align-items: center;
   gap: 22px;
   color: var(--muted);
-  opacity: 0.6;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 16px;
   line-height: 1;
-  pointer-events: none;
   user-select: none;
+}
+.footer-notes > span {
+  padding: 6px;
+  margin: -6px;
+  opacity: 0.6;
+  transition:
+    color 350ms ease-in-out,
+    opacity 350ms ease-in-out;
+}
+.footer-notes > span:hover {
+  color: var(--accent);
+  opacity: 1;
 }
 kbd {
   font: inherit;

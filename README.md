@@ -23,6 +23,12 @@ Audio starts after a user gesture. Background and lock-screen playback are subje
 
 The install button is gated to mobile devices. `SHOW_INSTALL_ON_DESKTOP` in `src/config.ts` temporarily enables it on desktop for debugging; set it to `false` for mobile-only visibility.
 
+## Accent colors
+
+Edit `--accent` in `src/accent.css`: one base hex color for the cream theme and one for Mocha. Soft backgrounds, stronger text and buttons, active-beat contrast, sliders, and hover effects derive from these colors using CSS `color-mix()`. No JavaScript runs to generate shades.
+
+After changing the light accent, run `python3 scripts/generate-icons.py` (requires Pillow) to update the favicon and home-screen icons from the same color.
+
 ## Verification
 
 Timing tests check 30 simulated minutes at 137 BPM with triplets at 44.1, 48, and 96 kHz, plus tempo transitions, odd meters, custom accents, legacy silent-beat migration, restarts, and tempo extremes. An audio processor test checks emitted sample data, beat spacing, and stopping. These tests verify the digital audio timeline; they do not measure a device's speaker or Bluetooth latency.

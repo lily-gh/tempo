@@ -1,0 +1,17 @@
+/* Edit these two base colors to recolor the app. Use hex values so the icon
+   generator can also use the light accent for home-screen icons and favicon. */
+:root {
+  --accent: #40a02b; /* Catppuccin Latte green */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-strong: color-mix(in srgb, var(--accent) 70%, black);
+  --accent-contrast: color-mix(in srgb, var(--accent) 20%, black);
+  --button: var(--accent-strong);
+  --range-fill: var(--accent);
+}
+
+:root[data-theme='dark'] {
+  --accent: #a6e3a1; /* Catppuccin Mocha green */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  --accent-strong: var(--accent);
+  --accent-contrast: var(--bg);
+}
